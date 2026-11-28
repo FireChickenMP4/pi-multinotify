@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+*.log
+*.tgz
+notify.json
+notify-email.json
+email-switch.json
+.test-tmp/

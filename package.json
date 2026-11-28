@@ -1,0 +1,52 @@
+{
+  "name": "pi-multinotity",
+  "version": "0.1.0",
+  "description": "Desktop and email notifications with authenticated email replies for pi",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "notifications",
+    "email"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FireChickenMP4/pi-multinotity.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "src/",
+    "replyd.mjs",
+    "scripts/install-service.mjs",
+    "service/",
+    "config.example.json",
+    "notify.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-exclude=src/index.ts --test-coverage-exclude=replyd.mjs test/*.test.ts",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.0",
+    "marked": "^18.2.1",
+    "marked-highlight": "^2.2.4",
+    "nodemailer": "^10.6.1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}
