@@ -16,13 +16,26 @@ test("sender allowlist is exact and case-insensitive", () => {
 });
 
 test("first run and UIDVALIDITY changes skip mailbox history", () => {
-  assert.deepEqual(initialCursor(undefined, 10, 101), { lastUid: 100, uidValidity: 10 });
+  const identity = { host: "imap.example.com", mailbox: "INBOX", user: "pi@example.com" };
+  assert.deepEqual(initialCursor(undefined, 10, 101, identity), { ...identity, lastUid: 100, uidValidity: 10 });
   assert.deepEqual(
-    initialCursor({ lastUid: 20, uidValidity: 9 }, 10, 101),
-    { lastUid: 100, uidValidity: 10 },
+    initialCursor({ ...identity, lastUid: 20, uidValidity: 9 }, 10, 101, identity),
+    { ...identity, lastUid: 100, uidValidity: 10 },
   );
   assert.deepEqual(
-    initialCursor({ lastUid: 20, uidValidity: 10 }, 10, 101),
-    { lastUid: 20, uidValidity: 10 },
+    initialCursor({ ...identity, lastUid: 20, uidValidity: 10 }, 10, 101, identity),
+    { ...identity, lastUid: 20, uidValidity: 10 },
+  );
+  assert.deepEqual(
+    initialCursor(undefined, 10, 101, identity, true),
+    { ...identity, lastUid: 0, uidValidity: 10 },
+  );
+  assert.deepEqual(
+    initialCursor({ ...identity, lastUid: 20, uidValidity: 10 }, 10, 101, { ...identity, mailbox: "Archive" }),
+    { ...identity, mailbox: "Archive", lastUid: 100, uidValidity: 10 },
+  );
+  assert.deepEqual(
+    initialCursor({ ...identity, lastUid: 20, uidValidity: 10 }, 10, 101, { ...identity, user: "other@example.com" }),
+    { ...identity, user: "other@example.com", lastUid: 100, uidValidity: 10 },
   );
 });

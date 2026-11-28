@@ -1,0 +1,13 @@
+{
+  "desktop": {
+    "enabled": true
+  },
+  "email": {
+    "enabled": false
+  },
+  "reply": {
+    "enabled": false,
+    "pollIntervalSeconds": 45,
+    "routeTtlDays": 30
+  }
+}

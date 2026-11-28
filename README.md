@@ -1,0 +1,113 @@
+# pi-multinotity
+
+Pi desktop and email notifications, with optional authenticated email replies routed back to the originating session.
+
+## Features
+
+- Desktop notifications through `notify-send` on Linux.
+- Plain-text and rendered HTML email through SMTP.
+- Independent desktop, email, and reply switches.
+- Per-session deduplication and channel failure isolation.
+- Email replies authorized by a sender allowlist and an unguessable per-message route token.
+- Persistent local reply queue with restart deduplication.
+- Optional systemd user service for incremental IMAP polling.
+
+## Install
+
+```bash
+pi install npm:pi-multinotity
+```
+
+For local development:
+
+```bash
+pi install /absolute/path/to/pi-multinotity
+```
+
+Node.js 22.18 or newer is required. Desktop notifications require `notify-send`.
+
+## Configure
+
+Copy `config.example.json` to `~/.pi/agent/notify-email.json` and replace every example value. Keep the file private because it contains an SMTP credential.
+
+```json
+{
+  "smtp": {
+    "host": "smtp.example.com",
+    "port": 465,
+    "secure": true,
+    "user": "pi@example.com",
+    "pass": "app-password",
+    "from": "pi <pi@example.com>"
+  },
+  "imap": {
+    "host": "imap.example.com",
+    "port": 993,
+    "secure": true,
+    "mailbox": "INBOX"
+  },
+  "to": ["you@example.com"],
+  "reply": {
+    "allowedFrom": ["you@example.com"]
+  }
+}
+```
+
+IMAP defaults to the SMTP username and password; set `imap.user` and `imap.pass` only when they differ.
+
+`~/.pi/agent/notify.json` stores channel switches and polling policy. See `notify.example.json`. Email replies are disabled by default.
+
+The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no email setting. `/email` and the `notify_email` and `email_switch` tools remain available.
+
+## Commands
+
+```text
+/notify status
+/notify desktop on|off
+/notify email on|off
+/notify reply on|off
+/notify test desktop
+/notify test email
+/email on|off|status
+```
+
+## Email replies
+
+1. Install the systemd user unit from the package directory:
+
+   ```bash
+   node /absolute/path/to/pi-multinotity/scripts/install-service.mjs
+   systemctl --user daemon-reload
+   ```
+
+2. Validate the local account configuration without connecting to IMAP:
+
+   ```bash
+   node /absolute/path/to/pi-multinotity/replyd.mjs --check
+   ```
+
+3. Enable replies in pi with `/notify reply on`, then start the service:
+
+   ```bash
+   systemctl --user enable --now pi-multinotity-reply.service
+   ```
+
+The first poll records the current mailbox cursor without importing historical messages. Later polls process only new UIDs. To perform one explicit poll, run `replyd.mjs --once`.
+
+Replies are matched by `In-Reply-To`/`References`, with the subject route token as a fallback. The sender must exactly match `reply.allowedFrom`; authorization relies on both this check and the unguessable route token rather than SPF/DKIM validation. Empty replies, quoted-only replies, expired routes, and unauthorized messages are ignored. A running session receives replies immediately or as follow-up messages while busy; a stopped session receives them when resumed.
+
+Automatic notifications use TUI/RPC lifecycle events. The waiting-input notification refers to extension UI prompts such as select, confirm, and input dialogs.
+
+After upgrading the package, rerun `scripts/install-service.mjs --force` so the systemd unit points to the current package and Node.js paths.
+
+## Development
+
+```bash
+npm install
+npm test
+npm run typecheck
+npm run test:coverage
+npm run pack:check
+```
+
+`PI_NOTIFY_EMAIL_DRY=1` enables the existing email dry-run mode for extension testing.

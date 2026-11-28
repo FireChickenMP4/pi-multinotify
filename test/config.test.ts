@@ -3,12 +3,35 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { loadNotifySettings, setChannelEnabled } from "../src/config.ts";
+import {
+  allowedReplySenders,
+  imapOf,
+  loadNotifySettings,
+  recipients,
+  setChannelEnabled,
+  smtpOf,
+} from "../src/config.ts";
 
 function fixture(): { dir: string; close: () => void } {
   const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-config-"));
   return { dir, close: () => rmSync(dir, { recursive: true, force: true }) };
 }
+
+test("account config derives defaults without copying secrets", () => {
+  const config = {
+    smtp: { host: "smtp.example.com", user: "pi@example.com", pass: "secret" },
+    imap: { host: "imap.example.com" },
+    to: "user@example.com",
+    reply: { allowedFrom: ["USER@example.com"] },
+  };
+  assert.equal(smtpOf(config)?.port, 465);
+  assert.equal(imapOf(config)?.port, 993);
+  assert.equal(imapOf(config)?.user, "pi@example.com");
+  assert.deepEqual(recipients(config), ["user@example.com"]);
+  assert.deepEqual(allowedReplySenders(config), ["user@example.com"]);
+  assert.equal(smtpOf({}), null);
+  assert.equal(imapOf({}), null);
+});
 
 test("legacy email switch is preserved and safe defaults apply", (t) => {
   const { dir, close } = fixture();

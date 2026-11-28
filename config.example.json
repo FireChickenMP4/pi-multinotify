@@ -1,0 +1,20 @@
+{
+  "smtp": {
+    "host": "smtp.example.com",
+    "port": 465,
+    "secure": true,
+    "user": "pi@example.com",
+    "pass": "app-password",
+    "from": "pi <pi@example.com>"
+  },
+  "imap": {
+    "host": "imap.example.com",
+    "port": 993,
+    "secure": true,
+    "mailbox": "INBOX"
+  },
+  "to": ["you@example.com"],
+  "reply": {
+    "allowedFrom": ["you@example.com"]
+  }
+}

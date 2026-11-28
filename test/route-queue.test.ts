@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { queueReply, readReplyFile } from "../src/queue.ts";
-import { lookupRoute, saveRoute } from "../src/route.ts";
+import { lookupRoute, routeScanLowerBound, saveRoute } from "../src/route.ts";
 
 test("routes resolve by Message-ID and subject token, and expire", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-route-"));
@@ -20,6 +20,8 @@ test("routes resolve by Message-ID and subject token, and expire", (t) => {
     route.token,
   );
   assert.equal(lookupRoute(dir, { inReplyTo: "<one@example.com>" }, now + 8 * 86400_000), undefined);
+  assert.deepEqual(routeScanLowerBound(dir, now), new Date(now));
+  assert.equal(routeScanLowerBound(dir, now + 8 * 86400_000), undefined);
 });
 
 test("reply queue writes validated JSON atomically and never clobbers an ID", (t) => {
