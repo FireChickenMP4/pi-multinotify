@@ -28,9 +28,11 @@ export type EmailConfig = {
 };
 
 export type NotifyChannelName = "desktop" | "email" | "reply";
+export const DESKTOP_URGENCIES = ["low", "normal", "critical"] as const;
+export type DesktopUrgency = (typeof DESKTOP_URGENCIES)[number];
 
 export type NotifySettings = {
-  desktop: { enabled: boolean };
+  desktop: { enabled: boolean; urgency: DesktopUrgency };
   email: { enabled: boolean };
   reply: { enabled: boolean; pollIntervalSeconds: number; routeTtlDays: number };
 };
@@ -112,9 +114,13 @@ function boundedNumber(value: unknown, fallback: number, min: number, max: numbe
   return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.floor(value))) : fallback;
 }
 
+function desktopUrgency(value: unknown): DesktopUrgency {
+  return value === "low" || value === "normal" || value === "critical" ? value : "critical";
+}
+
 export function loadNotifySettings(agentDir = defaultAgentDir()): NotifySettings {
   let raw: {
-    desktop?: { enabled?: boolean };
+    desktop?: { enabled?: boolean; urgency?: DesktopUrgency };
     email?: { enabled?: boolean };
     reply?: { enabled?: boolean; pollIntervalSeconds?: number; routeTtlDays?: number };
   };
@@ -130,7 +136,10 @@ export function loadNotifySettings(agentDir = defaultAgentDir()): NotifySettings
     legacyEmail = false;
   }
   return {
-    desktop: { enabled: raw.desktop?.enabled ?? true },
+    desktop: {
+      enabled: raw.desktop?.enabled ?? true,
+      urgency: desktopUrgency(raw.desktop?.urgency),
+    },
     email: { enabled: raw.email?.enabled ?? legacyEmail },
     reply: {
       enabled: raw.reply?.enabled ?? false,
@@ -147,4 +156,13 @@ export function setChannelEnabled(channel: NotifyChannelName, enabled: boolean, 
   raw[channel] = { ...previous, enabled };
   writeJsonAtomic(path, raw);
   if (channel === "email") writeJsonAtomic(join(agentDir, "email-switch.json"), { enabled });
+}
+
+export function setDesktopUrgency(urgency: DesktopUrgency, agentDir = defaultAgentDir()): void {
+  if (!DESKTOP_URGENCIES.includes(urgency)) throw new Error("invalid desktop urgency");
+  const path = notifyStatePath(agentDir);
+  const raw = readJson(path);
+  const desktop = (raw.desktop ?? {}) as Record<string, unknown>;
+  raw.desktop = { ...desktop, urgency };
+  writeJsonAtomic(path, raw);
 }

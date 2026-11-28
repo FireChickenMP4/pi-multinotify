@@ -1,6 +1,7 @@
 {
   "desktop": {
-    "enabled": true
+    "enabled": true,
+    "urgency": "critical"
   },
   "email": {
     "enabled": false

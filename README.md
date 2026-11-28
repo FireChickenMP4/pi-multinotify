@@ -55,7 +55,7 @@ Copy `config.example.json` to `~/.pi/agent/notify-email.json` and replace every 
 
 IMAP defaults to the SMTP username and password; set `imap.user` and `imap.pass` only when they differ.
 
-`~/.pi/agent/notify.json` stores channel switches and polling policy. See `notify.example.json`. Email replies are disabled by default.
+`~/.pi/agent/notify.json` stores channel switches and polling policy. See `notify.example.json`. Desktop urgency defaults to `critical`; set it to `normal` for the previous timeout-based behavior. Email replies are disabled by default.
 
 The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no email setting. `/email` and the `notify_email` and `email_switch` tools remain available.
 
@@ -64,6 +64,7 @@ The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no ema
 ```text
 /notify status
 /notify desktop on|off
+/notify desktop urgency low|normal|critical
 /notify email on|off
 /notify reply on|off
 /notify test desktop

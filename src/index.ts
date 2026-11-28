@@ -1,6 +1,15 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { defaultAgentDir, emailConfigPath, loadNotifySettings, setChannelEnabled, type NotifyChannelName } from "./config.ts";
+import {
+  defaultAgentDir,
+  DESKTOP_URGENCIES,
+  emailConfigPath,
+  loadNotifySettings,
+  setChannelEnabled,
+  setDesktopUrgency,
+  type DesktopUrgency,
+  type NotifyChannelName,
+} from "./config.ts";
 import { sendDesktop } from "./desktop.ts";
 import { deliverEmail } from "./email.ts";
 import { notifyLog } from "./log.ts";
@@ -25,7 +34,7 @@ export default function (pi: ExtensionAPI) {
     {
       name: "desktop",
       enabled: () => loadNotifySettings(agentDir).desktop.enabled,
-      send: (notification) => sendDesktop(notification),
+      send: (notification) => sendDesktop(notification, loadNotifySettings(agentDir).desktop.urgency),
     },
     {
       name: "email",
@@ -121,9 +130,19 @@ export default function (pi: ExtensionAPI) {
   }
 
   pi.registerCommand("notify", {
-    description: "Notifications: /notify status|desktop on|off|email on|off|reply on|off|test desktop|email",
+    description: "Notifications: /notify status|desktop on|off|desktop urgency low|normal|critical|email on|off|reply on|off|test desktop|email",
     handler: async (rawArgs, ctx) => {
       const args = rawArgs.trim().toLowerCase();
+      if (args.startsWith("desktop urgency ")) {
+        const urgency = args.slice("desktop urgency ".length).trim();
+        if (!DESKTOP_URGENCIES.includes(urgency as DesktopUrgency)) {
+          ctx.ui.notify("usage: /notify desktop urgency low|normal|critical", "warning");
+          return;
+        }
+        setDesktopUrgency(urgency as DesktopUrgency, agentDir);
+        ctx.ui.notify(`desktop urgency: ${urgency}`, "info");
+        return;
+      }
       for (const channel of ["desktop", "email", "reply"] as const) {
         if (await channelCommand(channel, args, ctx)) return;
       }
@@ -134,13 +153,15 @@ export default function (pi: ExtensionAPI) {
           body: "The notification channel is configured correctly.",
           sessionId: sessionId(ctx),
         };
-        const result = args.endsWith("desktop") ? await sendDesktop(notification) : await deliverEmail(notification, agentDir);
+        const result = args.endsWith("desktop")
+          ? await sendDesktop(notification, loadNotifySettings(agentDir).desktop.urgency)
+          : await deliverEmail(notification, agentDir);
         ctx.ui.notify(result, "info");
         return;
       }
       const settings = loadNotifySettings(agentDir);
       ctx.ui.notify(
-        `desktop ${settings.desktop.enabled ? "ON" : "OFF"} | email ${settings.email.enabled ? "ON" : "OFF"} | reply ${settings.reply.enabled ? "ON" : "OFF"} | config: ${emailConfigPath(agentDir)}`,
+        `desktop ${settings.desktop.enabled ? "ON" : "OFF"}/${settings.desktop.urgency} | email ${settings.email.enabled ? "ON" : "OFF"} | reply ${settings.reply.enabled ? "ON" : "OFF"} | config: ${emailConfigPath(agentDir)}`,
         "info",
       );
     },

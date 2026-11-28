@@ -9,6 +9,7 @@ import {
   loadNotifySettings,
   recipients,
   setChannelEnabled,
+  setDesktopUrgency,
   smtpOf,
 } from "../src/config.ts";
 
@@ -39,6 +40,7 @@ test("legacy email switch is preserved and safe defaults apply", (t) => {
   writeFileSync(join(dir, "email-switch.json"), JSON.stringify({ enabled: true }));
   const settings = loadNotifySettings(dir);
   assert.equal(settings.desktop.enabled, true);
+  assert.equal(settings.desktop.urgency, "critical");
   assert.equal(settings.email.enabled, true);
   assert.equal(settings.reply.enabled, false);
   assert.equal(settings.reply.pollIntervalSeconds, 45);
@@ -50,10 +52,11 @@ test("new settings override legacy values and updates are atomic", (t) => {
   writeFileSync(join(dir, "email-switch.json"), JSON.stringify({ enabled: true }));
   writeFileSync(
     join(dir, "notify.json"),
-    JSON.stringify({ desktop: { enabled: false }, reply: { enabled: true, pollIntervalSeconds: 1 } }),
+    JSON.stringify({ desktop: { enabled: false, urgency: "low" }, reply: { enabled: true, pollIntervalSeconds: 1 } }),
   );
   let settings = loadNotifySettings(dir);
   assert.equal(settings.desktop.enabled, false);
+  assert.equal(settings.desktop.urgency, "low");
   assert.equal(settings.reply.enabled, true);
   assert.equal(settings.reply.pollIntervalSeconds, 15);
 
@@ -62,6 +65,14 @@ test("new settings override legacy values and updates are atomic", (t) => {
   settings = loadNotifySettings(dir);
   assert.equal(settings.email.enabled, false);
   assert.equal(settings.desktop.enabled, true);
+  setDesktopUrgency("normal", dir);
+  settings = loadNotifySettings(dir);
+  assert.equal(settings.desktop.urgency, "normal");
   assert.equal(settings.reply.enabled, true);
   assert.equal(readFileSync(join(dir, "notify.json"), "utf8").endsWith("\n"), true);
+  writeFileSync(join(dir, "notify.json"), JSON.stringify({ desktop: { urgency: "bogus" } }));
+  assert.equal(loadNotifySettings(dir).desktop.urgency, "critical");
+  writeFileSync(join(dir, "notify.json"), JSON.stringify({ desktop: { urgency: 123 } }));
+  assert.equal(loadNotifySettings(dir).desktop.urgency, "critical");
+  assert.throws(() => setDesktopUrgency("bogus" as "low", dir), /invalid desktop urgency/);
 });
