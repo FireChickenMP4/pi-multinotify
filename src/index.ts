@@ -13,6 +13,7 @@ import {
 import { sendDesktop } from "./desktop.ts";
 import { deliverEmail } from "./email.ts";
 import { notifyLog } from "./log.ts";
+import { promptNotificationText } from "./prompt.ts";
 import { ReplyConsumer } from "./replies.ts";
 import { pruneRoutes } from "./route.ts";
 import { NotifyRouter, type Notification } from "./router.ts";
@@ -203,7 +204,7 @@ export default function (pi: ExtensionAPI) {
     void dispatch({
       kind: "prompt",
       subject: "pi · 等待输入",
-      body: event.title ? `${event.kind}: ${event.title}` : event.kind,
+      body: promptNotificationText(event, ctx),
       sessionId: sessionId(ctx),
     });
   });
