@@ -7,7 +7,7 @@ import { queueReply, readReplyFile } from "../src/queue.ts";
 import { lookupRoute, routeScanLowerBound, saveRoute } from "../src/route.ts";
 
 test("routes resolve by Message-ID and subject token, and expire", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-route-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-route-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const now = Date.parse("2026-01-01T00:00:00Z");
   const route = saveRoute({ agentDir: dir, sessionId: "session-a", messageId: "<one@example.com>", ttlDays: 7, now });
@@ -25,7 +25,7 @@ test("routes resolve by Message-ID and subject token, and expire", (t) => {
 });
 
 test("reply queue writes validated JSON atomically and never clobbers an ID", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-queue-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-queue-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const reply = {
     id: "message-id-hash",

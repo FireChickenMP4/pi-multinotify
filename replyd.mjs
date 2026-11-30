@@ -81,7 +81,7 @@ async function main() {
 
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
-  console.log("pi-multinotity replyd started");
+  console.log("pi-multinotify replyd started");
   let failures = 0;
   while (!stopped) {
     const settings = loadNotifySettings(agentDir);

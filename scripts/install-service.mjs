@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const packageDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const agentDir = process.env.PI_CODING_AGENT_DIR?.trim() || join(homedir(), ".pi", "agent");
-const templatePath = join(packageDir, "service", "pi-multinotity-reply.service");
-const targetPath = join(homedir(), ".config", "systemd", "user", "pi-multinotity-reply.service");
+const templatePath = join(packageDir, "service", "pi-multinotify-reply.service");
+const targetPath = join(homedir(), ".config", "systemd", "user", "pi-multinotify-reply.service");
 if (existsSync(targetPath) && !process.argv.includes("--force")) {
   throw new Error(`${targetPath} already exists; pass --force to replace it`);
 }
@@ -19,4 +19,4 @@ const unit = template
 writeFileSync(targetPath, unit, { encoding: "utf8", mode: 0o644 });
 console.log(`installed ${targetPath}`);
 console.log("run: systemctl --user daemon-reload");
-console.log("then: systemctl --user enable --now pi-multinotity-reply.service");
+console.log("then: systemctl --user enable --now pi-multinotify-reply.service");

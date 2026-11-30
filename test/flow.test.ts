@@ -10,7 +10,7 @@ import { saveRoute } from "../src/route.ts";
 import { deliverReplyToSession } from "../src/session-replies.ts";
 
 test("valid email reaches only its session once; spoofed mail is ignored", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-flow-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-flow-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(
     join(dir, "notify-email.json"),
@@ -98,7 +98,7 @@ test("failed session persistence is reported so the queue can quarantine the rep
 });
 
 test("failed and mismatched replies are quarantined without blocking later mail", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-quarantine-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-quarantine-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const base = {
     sessionId: "session-a",

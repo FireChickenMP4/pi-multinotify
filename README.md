@@ -1,4 +1,4 @@
-# pi-multinotity
+# pi-multinotify
 
 Pi desktop and email notifications, with optional authenticated email replies routed back to the originating session.
 
@@ -15,13 +15,13 @@ Pi desktop and email notifications, with optional authenticated email replies ro
 ## Install
 
 ```bash
-pi install npm:pi-multinotity
+pi install npm:pi-multinotify
 ```
 
 For local development:
 
 ```bash
-pi install /absolute/path/to/pi-multinotity
+pi install /absolute/path/to/pi-multinotify
 ```
 
 Node.js 22.18 or newer is required. Desktop notifications require `notify-send`.
@@ -77,20 +77,20 @@ The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no ema
 1. Install the systemd user unit from the package directory:
 
    ```bash
-   node /absolute/path/to/pi-multinotity/scripts/install-service.mjs
+   node /absolute/path/to/pi-multinotify/scripts/install-service.mjs
    systemctl --user daemon-reload
    ```
 
 2. Validate the local account configuration without connecting to IMAP:
 
    ```bash
-   node /absolute/path/to/pi-multinotity/replyd.mjs --check
+   node /absolute/path/to/pi-multinotify/replyd.mjs --check
    ```
 
 3. Enable replies in pi with `/notify reply on`, then start the service:
 
    ```bash
-   systemctl --user enable --now pi-multinotity-reply.service
+   systemctl --user enable --now pi-multinotify-reply.service
    ```
 
 The first poll records the current mailbox cursor without importing historical messages. Later polls process only new UIDs. To perform one explicit poll, run `replyd.mjs --once`.

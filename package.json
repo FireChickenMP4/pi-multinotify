@@ -1,5 +1,5 @@
 {
-  "name": "pi-multinotity",
+  "name": "pi-multinotify",
   "version": "0.1.0",
   "description": "Desktop and email notifications with token-routed email replies for pi",
   "type": "module",
@@ -12,7 +12,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/FireChickenMP4/pi-multinotity.git"
+    "url": "git+https://github.com/FireChickenMP4/pi-multinotify.git"
   },
   "engines": {
     "node": ">=22.18"

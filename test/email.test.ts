@@ -32,7 +32,7 @@ test("SMTP MIME sending uses text and inline HTML and always closes the transpor
 });
 
 test("email dry-run requires no SMTP account and leaves a diagnostic", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-email-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-email-"));
   const previous = process.env.PI_NOTIFY_EMAIL_DRY;
   process.env.PI_NOTIFY_EMAIL_DRY = "1";
   t.after(() => {

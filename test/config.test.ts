@@ -14,7 +14,7 @@ import {
 } from "../src/config.ts";
 
 function fixture(): { dir: string; close: () => void } {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-config-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-config-"));
   return { dir, close: () => rmSync(dir, { recursive: true, force: true }) };
 }
 

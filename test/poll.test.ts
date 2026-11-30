@@ -8,7 +8,7 @@ import { replyDirectory } from "../src/queue.ts";
 import { saveRoute } from "../src/route.ts";
 
 test("mailbox polling connects before lock and fetches sources outside the list operation", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-poll-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-poll-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, "notify-email.json"), JSON.stringify({ reply: { allowedFrom: ["user@example.com"] } }));
   const route = saveRoute({ agentDir: dir, sessionId: "session-a", messageId: "<notice@example.com>", ttlDays: 7 });

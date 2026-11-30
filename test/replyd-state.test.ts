@@ -6,7 +6,7 @@ import test from "node:test";
 import { loadCursor, saveCursor } from "../src/replyd-state.ts";
 
 test("IMAP cursor survives a process restart", (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "pi-multinotity-state-"));
+  const dir = mkdtempSync(join(tmpdir(), "pi-multinotify-state-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   assert.equal(loadCursor(dir), undefined);
   saveCursor(dir, { host: "imap.example.com", mailbox: "INBOX", user: "pi@example.com", lastUid: 42, uidValidity: 7 });
