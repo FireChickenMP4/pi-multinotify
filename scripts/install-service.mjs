@@ -7,8 +7,14 @@ const packageDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const agentDir = process.env.PI_CODING_AGENT_DIR?.trim() || join(homedir(), ".pi", "agent");
 const templatePath = join(packageDir, "service", "pi-multinotify-reply.service");
 const targetPath = join(homedir(), ".config", "systemd", "user", "pi-multinotify-reply.service");
+const legacyPath = join(homedir(), ".config", "systemd", "user", "pi-multinotity-reply.service");
 if (existsSync(targetPath) && !process.argv.includes("--force")) {
   throw new Error(`${targetPath} already exists; pass --force to replace it`);
+}
+if (existsSync(legacyPath)) {
+  console.log(`legacy unit found: ${legacyPath}`);
+  console.log("run: systemctl --user disable --now pi-multinotity-reply.service");
+  console.log(`then: rm ${legacyPath}`);
 }
 const template = readFileSync(templatePath, "utf8");
 mkdirSync(dirname(targetPath), { recursive: true });

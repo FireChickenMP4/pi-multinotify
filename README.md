@@ -99,7 +99,7 @@ Replies are matched by `In-Reply-To`/`References`, with the subject route token 
 
 Automatic notifications use TUI/RPC lifecycle events. The waiting-input notification refers to extension UI prompts such as select, confirm, and input dialogs.
 
-After upgrading the package, rerun `scripts/install-service.mjs --force` so the systemd unit points to the current package and Node.js paths.
+After upgrading the package, rerun `scripts/install-service.mjs --force` so the systemd unit points to the current package and Node.js paths. If you upgraded from the old package name, the script reports the leftover `pi-multinotity-reply.service` unit; disable and remove it before you enable the new one.
 
 ## Development
 
