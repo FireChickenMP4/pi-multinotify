@@ -17,11 +17,8 @@ import { promptNotificationText } from "./prompt.ts";
 import { ReplyConsumer } from "./replies.ts";
 import { pruneRoutes } from "./route.ts";
 import { NotifyRouter, type Notification } from "./router.ts";
-import { deliverReplyToSession, REPLY_ENTRY_TYPE } from "./session-replies.ts";
+import { collectProcessedReplyIds, deliverReplyToSession } from "./session-replies.ts";
 import { lastAssistantText } from "./transcript.ts";
-
-// 旧版本写入会话的是 pi-multinotity-reply，按已处理读取以免重投。
-const HANDLED_REPLY_ENTRY_TYPES = new Set([REPLY_ENTRY_TYPE, "pi-multinotity-reply"]);
 
 type NotifySessionContext = {
   sessionManager: { getSessionId(): string; getEntries(): unknown[] };
@@ -65,13 +62,7 @@ export default function (pi: ExtensionAPI) {
     stopReplies();
     if (!loadNotifySettings(agentDir).reply.enabled) return;
     pruneRoutes(agentDir);
-    const processedIds = new Set<string>();
-    for (const value of ctx.sessionManager.getEntries()) {
-      const entry = value as { type?: string; customType?: string; data?: { id?: unknown } };
-      if (entry.type === "custom" && entry.customType !== undefined && HANDLED_REPLY_ENTRY_TYPES.has(entry.customType) && typeof entry.data?.id === "string") {
-        processedIds.add(entry.data.id);
-      }
-    }
+    const processedIds = collectProcessedReplyIds(ctx.sessionManager.getEntries());
     replyConsumer = new ReplyConsumer({
       agentDir,
       sessionId: sessionId(ctx),
