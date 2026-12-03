@@ -12,8 +12,9 @@ import {
 } from "./config.ts";
 import { sendDesktop } from "./desktop.ts";
 import { deliverEmail } from "./email.ts";
+import { dismissQuestionPrompt } from "./inject.ts";
 import { notifyLog } from "./log.ts";
-import { promptNotificationText } from "./prompt.ts";
+import { latestQuestion, promptNotificationText } from "./prompt.ts";
 import { ReplyConsumer } from "./replies.ts";
 import { pruneRoutes } from "./route.ts";
 import { NotifyRouter, type Notification } from "./router.ts";
@@ -52,10 +53,12 @@ export default function (pi: ExtensionAPI) {
   }
 
   let replyConsumer: ReplyConsumer | undefined;
+  let questionOpen = false;
 
   function stopReplies(): void {
     replyConsumer?.close();
     replyConsumer = undefined;
+    questionOpen = false;
   }
 
   function startReplies(ctx: NotifySessionContext): void {
@@ -68,6 +71,11 @@ export default function (pi: ExtensionAPI) {
       sessionId: sessionId(ctx),
       processedIds,
       onReply: async (reply) => {
+        // question 表单挂着时 followUp 要等表单结束才投递，
+        // 先注入 Esc 取消表单，让回复文本能在本轮结束后生效。
+        if (await dismissQuestionPrompt(questionOpen, (message) => notifyLog(message, agentDir))) {
+          questionOpen = false;
+        }
         const delivered = deliverReplyToSession(pi, ctx, reply);
         if (delivered) processedIds.add(reply.id);
         return delivered;
@@ -195,11 +203,17 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("ui_prompt_start", async (event, ctx) => {
     if (!ctx.hasUI) return;
+    // 仅识别 question 表单：confirm 等权限 prompt 的 Esc 语义是否决，留给用户本人操作。
+    questionOpen = event.kind === "custom" && latestQuestion(ctx) !== "";
     void dispatch({
       kind: "prompt",
       subject: "pi · 等待输入",
       body: promptNotificationText(event, ctx),
       sessionId: sessionId(ctx),
     });
+  });
+
+  pi.on("ui_prompt_end", async () => {
+    questionOpen = false;
   });
 }

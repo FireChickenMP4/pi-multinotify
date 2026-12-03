@@ -95,7 +95,7 @@ The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no ema
 
 The first poll records the current mailbox cursor without importing historical messages. Later polls process only new UIDs. To perform one explicit poll, run `replyd.mjs --once`.
 
-Replies are matched by `In-Reply-To`/`References`, with the subject route token as a fallback. The sender must exactly match `reply.allowedFrom`; authorization relies on both this check and the unguessable route token rather than SPF/DKIM validation. Empty replies, quoted-only replies, expired routes, and unauthorized messages are ignored. A running session receives replies immediately or as follow-up messages while busy; a stopped session receives them when resumed.
+Replies are matched by `In-Reply-To`/`References`, with the subject route token as a fallback. The sender must exactly match `reply.allowedFrom`; authorization relies on both this check and the unguessable route token rather than SPF/DKIM validation. Empty replies, quoted-only replies, expired routes, and unauthorized messages are ignored. A running session receives replies immediately or as follow-up messages while busy; a stopped session receives them when resumed. When a reply arrives while a `question` tool form is waiting, pi-multinotify sends one Escape keypress through tmux or wezterm to cancel the form, so the reply is delivered as a follow-up once the turn ends; other dialogs such as permission confirmations are left untouched. Without a tmux or wezterm channel, the reply stays queued until the form is dismissed manually.
 
 Automatic notifications use TUI/RPC lifecycle events. The waiting-input notification refers to extension UI prompts such as select, confirm, and input dialogs.
 

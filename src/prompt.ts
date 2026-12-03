@@ -25,7 +25,7 @@ function formatQuestion(value: Question): string {
   return lines.join("\n");
 }
 
-function latestQuestion(ctx: PromptContext): string {
+export function latestQuestion(ctx: PromptContext): string {
   const entries = ctx.sessionManager.getBranch();
   for (let i = entries.length - 1; i >= 0; i--) {
     const entry = entries[i] as { type?: string; message?: { role?: string; content?: unknown } };
