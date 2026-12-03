@@ -15,10 +15,11 @@ import { deliverEmail } from "./email.ts";
 import { dismissQuestionPrompt } from "./inject.ts";
 import { notifyLog } from "./log.ts";
 import { latestQuestion, promptNotificationText } from "./prompt.ts";
+import { QuestionResponder, REMOTE_QUESTION_CHANNEL } from "./question-remote.ts";
 import { ReplyConsumer } from "./replies.ts";
 import { pruneRoutes } from "./route.ts";
 import { NotifyRouter, type Notification } from "./router.ts";
-import { collectProcessedReplyIds, deliverReplyToSession } from "./session-replies.ts";
+import { collectProcessedReplyIds, deliverReplyToSession, REPLY_ENTRY_TYPE } from "./session-replies.ts";
 import { lastAssistantText } from "./transcript.ts";
 
 type NotifySessionContext = {
@@ -54,11 +55,14 @@ export default function (pi: ExtensionAPI) {
 
   let replyConsumer: ReplyConsumer | undefined;
   let questionOpen = false;
+  const questionResponder = new QuestionResponder(() => loadNotifySettings(agentDir).reply.enabled);
+  pi.events.on(REMOTE_QUESTION_CHANNEL, questionResponder.handleOffer);
 
   function stopReplies(): void {
     replyConsumer?.close();
     replyConsumer = undefined;
     questionOpen = false;
+    questionResponder.clear();
   }
 
   function startReplies(ctx: NotifySessionContext): void {
@@ -71,6 +75,14 @@ export default function (pi: ExtensionAPI) {
       sessionId: sessionId(ctx),
       processedIds,
       onReply: async (reply) => {
+        // 优先走 question 的进程内应答通道：答案直接成交，表单保持原样结束。
+        if (questionResponder.answer(reply.sessionId, reply.body)) {
+          questionOpen = false;
+          pi.appendEntry(REPLY_ENTRY_TYPE, { id: reply.id });
+          processedIds.add(reply.id);
+          notifyLog(`reply: answered question remotely (${reply.id})`, agentDir);
+          return true;
+        }
         // question 表单挂着时 followUp 要等表单结束才投递，
         // 先注入 Esc 取消表单，让回复文本能在本轮结束后生效。
         if (await dismissQuestionPrompt(questionOpen, (message) => notifyLog(message, agentDir))) {
