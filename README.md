@@ -4,7 +4,7 @@ Pi desktop and email notifications, with optional authenticated email replies ro
 
 ## Features
 
-- Desktop notifications through `notify-send` on Linux.
+- Desktop notifications through `notify-send` on Linux and toast notifications on Windows 10/11.
 - Plain-text and rendered HTML email through SMTP.
 - Independent desktop, email, and reply switches.
 - Per-session deduplication and channel failure isolation.
@@ -24,7 +24,7 @@ For local development:
 pi install /absolute/path/to/pi-multinotify
 ```
 
-Node.js 22.18 or newer is required. Desktop notifications require `notify-send`.
+Node.js 22.18 or newer is required. Desktop notifications require `notify-send` on Linux; on Windows they run through the bundled Windows PowerShell 5.1. Other platforms report an unsupported-platform failure while email keeps working.
 
 ## Configure
 
@@ -55,7 +55,7 @@ Copy `config.example.json` to `~/.pi/agent/notify-email.json` and replace every 
 
 IMAP defaults to the SMTP username and password; set `imap.user` and `imap.pass` only when they differ.
 
-`~/.pi/agent/notify.json` stores channel switches and polling policy. See `notify.example.json`. Desktop urgency defaults to `critical`; set it to `normal` for the previous timeout-based behavior. Email replies are disabled by default.
+`~/.pi/agent/notify.json` stores channel switches and polling policy. See `notify.example.json`. Desktop urgency defaults to `critical`; set it to `normal` for the previous timeout-based behavior. On Windows, `critical` shows a long toast and `low`/`normal` a short one. Email replies are disabled by default.
 
 The legacy `~/.pi/agent/email-switch.json` is read when `notify.json` has no email setting. `/email` and the `notify_email` and `email_switch` tools remain available.
 
