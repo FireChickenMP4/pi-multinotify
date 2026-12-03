@@ -29,8 +29,10 @@ export function parseReplyOutcome(
 ): RemoteQuestionOutcome | undefined {
   const text = body.trim();
   if (!text) return undefined;
-  if (/^\d+(?:\s*[,，、]\s*\d+)*$/.test(text)) {
-    return { action: "answer", indices: text.split(/[,，、]/).map((part) => Number(part.trim())) };
+  // 邮件客户端可能留下签名或未识别的引用头，编号判定只看首个非空行。
+  const firstLine = text.split("\n").find((line) => line.trim())?.trim() ?? "";
+  if (/^\d+(?:\s*[,，、]\s*\d+)*$/.test(firstLine)) {
+    return { action: "answer", indices: firstLine.split(/[,，、]/).map((part) => Number(part.trim())) };
   }
   return offer.allowFreeText ? { action: "text", text } : undefined;
 }

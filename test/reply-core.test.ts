@@ -7,6 +7,8 @@ test("quoted history is removed from plain text replies", () => {
   assert.equal(stripQuotedReply(text), "Continue with option B");
   assert.equal(stripQuotedReply("> only a quote"), "");
   assert.equal(stripQuotedReply("New line\n-----Original Message-----\nold"), "New line");
+  assert.equal(stripQuotedReply("2\n\n---- 回复的原邮件 ----\n| 发件人 | pi |"), "2");
+  assert.equal(stripQuotedReply("2\n---- 原始邮件 ----\nold"), "2");
 });
 
 test("sender allowlist is exact and case-insensitive", () => {

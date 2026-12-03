@@ -57,6 +57,16 @@ test("parseReplyOutcome boundary shapes fall to text or rejection", () => {
   assert.deepEqual(parseReplyOutcome("1,2x", offer), { action: "text", text: "1,2x" });
 });
 
+test("parseReplyOutcome reads option indices from the first non-empty line only", () => {
+  const offer = { allowFreeText: true };
+  assert.deepEqual(parseReplyOutcome("2\n\n---- 回复的原邮件 ----\n| 发件人 | pi |", offer), {
+    action: "answer",
+    indices: [2],
+  });
+  assert.deepEqual(parseReplyOutcome("1,3\n-- \nFeng", offer), { action: "answer", indices: [1, 3] });
+  assert.deepEqual(parseReplyOutcome("选 2\n因为更合适", offer), { action: "text", text: "选 2\n因为更合适" });
+});
+
 test("parseReplyOutcome maps other text to a custom answer when allowed", () => {
   assert.deepEqual(parseReplyOutcome("选第二个吧", { allowFreeText: true }), {
     action: "text",

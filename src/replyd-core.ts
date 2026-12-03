@@ -27,7 +27,7 @@ export function stripQuotedReply(text: string): string {
     const trimmed = line.trim();
     if (/^On .+ wrote:\s*$/i.test(trimmed)) break;
     if (/^在.+写道：\s*$/.test(trimmed)) break;
-    if (/^-+\s*(Original Message|原始邮件)\s*-+$/i.test(trimmed)) break;
+    if (/^-+\s*(Original Message|(回复的)?原始?邮件)\s*-+$/i.test(trimmed)) break;
     if (trimmed.startsWith(">") || (kept.some((line) => line.trim()) && /^From:\s/i.test(trimmed))) break;
     kept.push(line);
   }
